@@ -6,14 +6,14 @@
 
 Users had no way to remove a trip created in error, such as a duplicate or one created with the wrong details. [Deleting logbook entries](2026-09-08_deleting_logbook_entries.md) already set out how deletion works in the app, so this follows the same approach.
 
-Trips differ from logbook entries in two ways:
+Two rules shape how trips are deleted:
 
-- 1) Any trip can be deleted. Unlike logbook entries, there is no restriction on exported trips or trips that have ended (issue #662).
+- 1) Exported trips can't be deleted. As with logbook entries, once a trip's `exported` field is `true` it has been written to the external database, and deleting it in the app would leave the app's data out of step with the exported data. Trips that have ended but not been exported can still be deleted.
 - 2) Trips have child records. Each trip has a `logbookEntry` subcollection, and these need to be deleted along with the trip. Firestore does not cascade-delete subcollections.
 
 ## Decision
 
-Trips are soft-deleted. A "Delete trip" button on the trip overview page (`ViewTrip.jsx`) opens the shared `ConfirmationModal`, and confirming sets `deleted: true` on the trip and all of its logbook entries. The button is on `ViewTrip.jsx` rather than the edit page because `EditTrip.jsx` redirects exported trips away.
+Trips are soft-deleted. A "Delete trip" button on the trip overview page (`ViewTrip.jsx`) opens the shared `ConfirmationModal`, and confirming sets `deleted: true` on the trip and all of its logbook entries. The button is only shown when the trip has not been exported. It lives on `ViewTrip.jsx` because that is the page every trip opens on.
 
 The trip and its entries are updated in a single Firestore batch via a new datastore method, `softDeleteDocWithSubcollections`, so either everything is flagged or nothing is. Subcollection names are passed in because the Firestore client SDK can't list them.
 

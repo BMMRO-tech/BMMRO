@@ -212,7 +212,6 @@ describe("ViewTrip", () => {
     it.each([
       ["an open trip", { exported: false, hasEnded: false }],
       ["an ended trip", { exported: false, hasEnded: true }],
-      ["an exported trip", { exported: true, hasEnded: true }],
     ])("shows the delete button for %s", async (_, overrides) => {
       const tripId = await addTrip(overrides);
 
@@ -221,6 +220,19 @@ describe("ViewTrip", () => {
       await waitFor(() =>
         expect(screen.getByTestId("delete-entry-button")).toBeInTheDocument(),
       );
+    });
+
+    it("does not show the delete button for an exported trip", async () => {
+      const tripId = await addTrip({ exported: true, hasEnded: true });
+
+      renderViewPage(tripId);
+
+      await waitFor(() =>
+        expect(screen.getByText("Return to trip overview")).toBeInTheDocument(),
+      );
+      expect(
+        screen.queryByTestId("delete-entry-button"),
+      ).not.toBeInTheDocument();
     });
 
     it("opens a confirmation modal when the delete button is clicked", async () => {

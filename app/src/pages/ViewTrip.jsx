@@ -140,16 +140,18 @@ const ViewTrip = ({ tripId }) => {
     <Layout hasDefaultPadding={false}>
       {!!Object.keys(trip).length ? (
         <div css={utilities.sticky.contentContainer}>
-          <div css={styles.deleteButtonContainer}>
-            <Button
-              type="button"
-              variant="warning"
-              onClick={() => setShowDeleteModal(true)}
-              testId="delete-entry-button"
-            >
-              Delete trip
-            </Button>
-          </div>
+          {!trip.exported && (
+            <div css={styles.deleteButtonContainer}>
+              <Button
+                type="button"
+                variant="warning"
+                onClick={() => setShowDeleteModal(true)}
+                testId="delete-entry-button"
+              >
+                Delete trip
+              </Button>
+            </div>
+          )}
           <TripOverview trip={trip} tripId={tripId} />
           <div css={styles.list}>
             <SubCollectionList
