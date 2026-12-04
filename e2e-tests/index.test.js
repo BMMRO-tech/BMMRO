@@ -905,6 +905,46 @@ describe("delete entries", () => {
   );
 
   it(
+    "user deletes the trip via the confirmation modal",
+    async () => {
+      const deleteTripButton = await waitForStableElement(
+        driver,
+        wd.By.css("#delete-entry-button"),
+      );
+      await deleteTripButton.click();
+
+      const confirmDeleteButton = await waitForStableElement(
+        driver,
+        wd.By.css("#confirm-delete-button"),
+      );
+      await confirmDeleteButton.click();
+
+      await driver.wait(
+        wd.until.elementLocated(wd.By.css("#new-trips-button")),
+        pageTimeout,
+      );
+
+      let url = await driver.getCurrentUrl();
+      expect(url).toBe(`${process.env.ENDPOINT}/trips`);
+    },
+    testTimeout,
+  );
+
+  it(
+    "the deleted trip no longer appears in the trips list",
+    async () => {
+      await waitForStableElement(driver, wd.By.css("#new-trips-button"));
+
+      const tripLinks = await driver.findElements(
+        wd.By.css(`a[href="/trips/${tripId}/view"]`),
+      );
+
+      expect(tripLinks.length).toBe(0);
+    },
+    testTimeout,
+  );
+
+  it(
     "user navigates to create an encounter with a biopsy to delete",
     async () => {
       const encountersTab = await waitForStableElement(
